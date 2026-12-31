@@ -1,0 +1,65 @@
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>等零点 · 2027</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#090c21;color:#fff3db;font-family:system-ui,"Microsoft YaHei",sans-serif;text-align:center}main{position:relative;isolation:isolate;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;padding:4vh 5vw;background:radial-gradient(ellipse at 50% 110%,#ad5063 0,#482756 24%,#151634 53%,#070b20 82%)}canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}header,footer,nav{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;font:13px Georgia,serif;letter-spacing:2px}header b{font:italic bold 24px Georgia;color:#ffd28a}section{align-self:center;margin:4vh 0}h1{font:400 clamp(26px,4vw,60px) Georgia,"Songti SC",serif;margin:12px auto 3vh;overflow-wrap:anywhere;text-shadow:0 2px 18px #0b092e}#label{letter-spacing:4px;font-size:14px;color:#ffdcaa}#clock{font:500 min(18vw,26vh) Georgia,serif;font-variant-numeric:tabular-nums;line-height:1.16;display:flex;justify-content:center;align-items:center;letter-spacing:-.06em;filter:drop-shadow(0 0 20px #f8af8240)}#clock span{min-width:1.14em;display:grid}#clock small{font:13px system-ui;letter-spacing:.2em;color:#f7cbac}#clock i{font:normal .49em Georgia;color:#efb07b;align-self:center;transform:translateY(-.2em);padding:0 .14em .1em 0}#wish{font:clamp(20px,3vw,46px)/1.6 Georgia,serif;white-space:pre-wrap;overflow-wrap:anywhere;max-width:22em;margin:2vh auto}#wish:empty{display:none}#when{font-size:14px;margin:4vh 0 0;letter-spacing:2px}button,input,textarea{font:inherit;border:1px solid #fff4;border-radius:26px;padding:11px 21px;background:#100f2b9c;color:inherit}button{cursor:pointer;font-size:15px}button:hover{border-color:#ffce90;background:#594269}button.hot{background:#ffda9e;color:#281636;font-weight:bold}dialog{max-width:min(430px,94vw);width:100%;background:#191836;color:#fff5dd;border:1px solid #e6af8444;border-radius:22px;text-align:left;padding:24px}dialog::backdrop{background:#040512bd}input,textarea{width:100%;margin:6px 0 16px;border-radius:12px}dialog p,footer p{font-size:13px;color:#f5dacc;margin:0 0 16px}footer p{flex-basis:100%;margin:4px auto 0}#mode{border:1px solid #ffd59366;padding:6px 12px;border-radius:18px;font:13px system-ui;letter-spacing:1px}#mode.demo{background:#f9cd8a;color:#180e26}h2{margin:0 0 12px}button[hidden]{display:none}body.end #clock{font-style:italic;font-size:min(25vw,25vh);color:#ffdd9f}body.end section{animation:rise .7s ease-out}@keyframes rise{from{opacity:.3;transform:translateY(15px)}}@media(max-width:550px){button{padding:10px 15px;font-size:14px}header{letter-spacing:1px}#when{font-size:12px}#clock{font-size:19vw}main{padding:4vh 4vw}#label{font-size:12px}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}body.full footer{opacity:0;transition:opacity .3s}body.full footer:hover,body.full footer:focus-within{opacity:1}
+
+@media(max-aspect-ratio:4/5){
+main{padding:6vh 4vw 9vh;overflow:hidden}
+header{font-size:11px}header b{font-size:18px}
+h1{font:bold clamp(24px,8.4vw,62px)/1.45 system-ui;margin:2vh auto 4vh}
+#clock{font-size:19vw;letter-spacing:-.075em}
+#clock small{margin-top:1vh}#clock i{padding:0 .08em}
+#clock:not(:has(span)){font-size:39vw}body.end #clock{font-size:33vw}
+#wish{font:600 5.9vw/1.6 system-ui;max-width:9.3em;text-wrap:balance;margin:3vh auto 0}
+#when{font-size:13px;letter-spacing:1px}
+#label{font-size:14px}button{padding:12px 3.5vw;font-size:clamp(14px,3.7vw,20px)}
+footer p{margin-top:10px}#full{display:none}dialog{padding:5vw;font-size:18px}input,textarea{padding:12px}
+
+}
+body:has(#live:not([hidden])) #share{display:none}
+#share{background:#362747}
+</style>
+<main><canvas aria-hidden="true"></canvas><header><b>Doki ✦</b><span id="mode">北京时间 · 实时</span><span>12.31 — 01.01</span></header>
+<section><div id="label"></div><h1></h1><div id="clock" role="timer"></div><div id="wish"></div><div id="when"></div></section>
+<footer><nav><button class="hot" id="edit">写祝福</button><button id="preview">3 秒预演</button><button id="live" hidden>返回实时</button><button id="share">分享祝福</button><button id="full">全屏</button></nav><p id="hint">按设备时钟计时 · 点击夜空放烟花</p></footer>
+<dialog><form><h2>写给零点的你</h2><label>给谁<input maxlength="14" required id="person" autocomplete="off"></label><label>零点才出现的祝福<textarea rows="3" maxlength="60" required id="message"></textarea></label><p>祝福保留在当前浏览器中。正式跨年按北京时间计时，请校准设备时间。</p><nav><button id="cancel" type="button">取消</button><button class="hot">保存</button></nav></form></dialog></main>
+<script>
+const $=s=>document.querySelector(s),target=Date.parse('2027-01-01T00:00:00+08:00'),key='doki.midnight.2027',ctx=$('canvas').getContext('2d'),pi=Math.PI*2,rand=Math.random;
+let cfg=['小满','愿新的一年，万事胜意。'],demo=0,last='',finished=false,w,h,stars=[],particles=[],next=0,prior=0;
+try{let a=JSON.parse(localStorage.getItem(key));if(Array.isArray(a)&&a.length===2&&a.every(x=>typeof x==='string'))cfg=a}catch{}
+
+function readGift(){
+ if(!location.hash.startsWith('#gift='))return;
+ try{let v=JSON.parse(decodeURIComponent(location.hash.slice(6)));if(Array.isArray(v)&&v.length===2&&v.every((x,i)=>typeof x==='string'&&x.trim()&&x.length<=[14,60][i])){cfg=v;demo=0;last=''}}catch{}
+}
+readGift();addEventListener('hashchange',()=>{readGift();tick()})
+$('#share').onclick=async()=>{
+ if(!location.protocol.startsWith('http')){ $('#hint').textContent='请在在线版使用分享功能';return }
+ let link=location.origin+location.pathname+'#gift='+encodeURIComponent(JSON.stringify(cfg));
+ if(!confirm('专属链接包含你写的名字和祝福，拿到链接的人可提前查看。仅分享给信任的人。复制链接？'))return;
+ try{await navigator.clipboard.writeText(link);$('#hint').textContent='已复制专属链接 · 请单独发给对方'}catch{prompt('复制专属链接',link)}
+}
+function resize(){let c=ctx.canvas,d=Math.min(devicePixelRatio,2);w=c.clientWidth;h=c.clientHeight;c.width=w*d;c.height=h*d;ctx.setTransform(d,0,0,d,0,0);stars=Array.from({length:240},()=>[rand()*w,rand()*h,rand()*1.4,rand()*6])}
+const colors=['#ffb77c','#fda1be','#a2dcff','#ffdd90','#ffe7c4'];
+function burst(x,y){let color=colors[Math.floor(rand()*colors.length)],speed=Math.min(w,h)*.55;for(let i=0;i<106;i++){let t=pi*i/106,v=speed*(.26+.8*rand()**.4);particles.push({x,y,u:v*Math.cos(t),v:v*Math.sin(t),life:1.2+rand(),color:i%6?color:'#fff'})}particles=particles.slice(-1300)}
+function paint(t){let dt=Math.min(.045,(t-prior)/1000);prior=t;ctx.clearRect(0,0,w,h);ctx.globalCompositeOperation='lighter';for(let [x,y,r,k] of stars){ctx.globalAlpha=.46+.34*Math.sin(t*.0014+k);ctx.fillStyle='#ffdfab';ctx.fillRect(x,y,r,r)}
+if(t>next){burst(w*(rand()<.5?.205+rand()*.12:.675+rand()*.12),h*(.12+rand()*.17+(rand()<.35?.42:0)));next=t+(finished?390:2500)}
+particles=particles.filter(p=>p.life>0);for(let p of particles){let {x,y}=p;p.u*=Math.exp(-1.35*dt);p.v=p.v*Math.exp(-1.35*dt)+dt*62;p.x+=dt*p.u;p.y+=dt*p.v;p.life-=dt;ctx.globalAlpha=Math.max(0,Math.min(1,p.life*.8))*(finished?.94:.55);ctx.strokeStyle=p.color;ctx.lineWidth=finished?2.35:1.4;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(x-p.u*.112,y-p.v*.112);ctx.lineTo(p.x,p.y);ctx.stroke();if(finished){ctx.fillStyle="#fff3d3";ctx.fillRect(p.x-1,p.y-1,2.5,2.5)}}
+ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';requestAnimationFrame(paint)}
+function tick(){let n=Math.max(0,Math.ceil(((demo||target)-Date.now())/1000)),k=[demo,n,...cfg].join('|');if(k===last)return;last=k;
+if(!n&&!finished){burst(w*.18,h*.22);burst(w*.84,h*.26);next=0}
+finished=n===0;document.body.classList.toggle('end',finished);$('#mode').textContent=demo?'预演 · 非实时':'北京时间 · 实时';$('#mode').classList.toggle('demo',!!demo);$('#live').hidden=!demo;
+$('#label').textContent=finished?'HAPPY NEW YEAR':'距 2027 年还有';
+$('h1').textContent=cfg[0]+(finished?'，新年快乐！':'，一起等零点');
+$('#wish').textContent=finished?cfg[1]:'';
+$('#when').textContent=demo?'预演不会改变正式倒计时':finished?'2027 年 1 月 1 日 · 北京时间起算':'北京时间 2027 年 1 月 1 日 00:00';
+$('#clock').innerHTML=finished?'2027':n<=10?String(n):[Math.floor(n/3600),Math.floor(n/60)%60,n%60].map((v,i)=>'<span>'+String(v).padStart(2,'0')+'<small>'+['小时','分钟','秒'][i]+'</small></span>').join('<i>:</i>')}
+$('#edit').onclick=()=>{$('#person').value=cfg[0];$('#message').value=cfg[1];$('dialog').showModal()};
+$('#cancel').onclick=()=>$('dialog').close();
+$('form').onsubmit=e=>{e.preventDefault();let a=[$('#person').value.trim(),$('#message').value.trim()];if(!a[0]||!a[1])return;cfg=a;if(location.hash)history.replaceState(null,"",location.pathname);try{localStorage.setItem(key,JSON.stringify(a));$('#hint').textContent='已保存到此浏览器 · 点击夜空放烟花'}catch{$('#hint').textContent='仅本次打开有效，请保持页面开启'}$('dialog').close();demo=0;tick()};
+$('#preview').onclick=()=>{demo=Date.now()+3000;tick()};$('#live').onclick=()=>{demo=0;tick()};
+$('#full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('#hint').textContent='请使用浏览器全屏功能，电脑可按 F11'}};
+document.onfullscreenchange=()=>{document.body.classList.toggle('full',!!document.fullscreenElement);$('#full').textContent=document.fullscreenElement?'退出全屏':'全屏'};
+$('main').onclick=e=>{if(!e.target.closest('button,dialog,footer')){burst(e.clientX,e.pageY);document.body.classList.remove('full')}};
+document.addEventListener('visibilitychange',tick);window.onresize=resize;resize();tick();setInterval(tick,100);requestAnimationFrame(paint)
+</script></html>
+
